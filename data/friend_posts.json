@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T02:18:29.032175+00:00",
+  "generated_at": "2026-11-30T12:33:48.726290+00:00",
   "settings": {
     "max_posts": 240,
     "max_posts_per_friend": 24,
@@ -317,6 +317,17 @@
   ],
   "posts": [
     {
+      "friend": "Equinox",
+      "site": "https://equinox.wiki/",
+      "feed": "https://equinox.wiki/index.xml",
+      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
+      "title": "[CH08]Distilling Reasoning Models for Efficient Reasoning",
+      "url": "https://blog.equinox.wiki/post/reasoning-from-scratch/ch08distilling-reasoning-models-for-efficient-reasoning/",
+      "summary": "[CH08]Distilling Reasoning Models for Efficient Reasoning 作者：Equinox（shixy2003@gmail.com） 本文2026-11-30首发于 Welcome to Equinox's wiki！ ，最后修改于2026-11-30",
+      "published": "2026-11-30T06:29:31+00:00",
+      "published_text": "Mon, 30 Nov 2026 14:29:31 +0800"
+    },
+    {
       "friend": "亭外日录",
       "site": "https://akutagawa.cn/",
       "feed": "https://akutagawa.cn/rss.xml",
@@ -326,6 +337,28 @@
       "summary": "“人无癖不可与交，以其无深情也；人无疵不可与交，以其无真气也。”——「明」张岱《陶庵梦忆·卷四·祁止祥癖》",
       "published": "2026-11-27T00:00:00+00:00",
       "published_text": "Fri, 27 Nov 2026 00:00:00 GMT"
+    },
+    {
+      "friend": "Equinox",
+      "site": "https://equinox.wiki/",
+      "feed": "https://equinox.wiki/index.xml",
+      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
+      "title": "Reflectance and Lighting",
+      "url": "https://blog.equinox.wiki/post/cvcg/reflectance-and-lighting/",
+      "summary": "Reflectance and Lighting 作者：Equinox（shixy2003@gmail.com） 本文2026-11-26首发于 Welcome to Equinox's wiki！ ，最后修改于2026-11-26",
+      "published": "2026-11-26T06:12:14+00:00",
+      "published_text": "Thu, 26 Nov 2026 14:12:14 +0800"
+    },
+    {
+      "friend": "Equinox",
+      "site": "https://equinox.wiki/",
+      "feed": "https://equinox.wiki/index.xml",
+      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
+      "title": "Radiometry and HDR",
+      "url": "https://blog.equinox.wiki/post/cvcg/radiometry-and-hdr/",
+      "summary": "Radiometry and HDR 作者：Equinox（shixy2003@gmail.com） 本文2026-11-24首发于 Welcome to Equinox's wiki！ ，最后修改于2026-11-24",
+      "published": "2026-11-24T07:39:00+00:00",
+      "published_text": "Tue, 24 Nov 2026 15:39:00 +0800"
     },
     {
       "friend": "Yjy's blog",
@@ -348,6 +381,28 @@
       "summary": "已经好几个月没有写 blog 了，在这几个月 AI 的发展下，极大地冲击了我想写些什么，做些什么的热情。哎哎。 剧透警告 其实本来在二刷白箱后就想写一篇来抒发一下自己的感想，但最终还是没有写，这次看完利兹与青鸟，终究还是动了笔。 无敌的情绪流 不记得在哪里看到的了，大抵是某一次泛式的直播，大叔说了一段话，大意是他的 MAD 大部分都是表达某一段完整的情绪流...",
       "published": "2026-11-21T18:01:49+00:00",
       "published_text": "Sun, 22 Nov 2026 02:01:49 +0800"
+    },
+    {
+      "friend": "Equinox",
+      "site": "https://equinox.wiki/",
+      "feed": "https://equinox.wiki/index.xml",
+      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
+      "title": "QueryFlow",
+      "url": "https://blog.equinox.wiki/post/paper-reading/kg/queryflow/",
+      "summary": "QueryFlow 作者：Equinox（shixy2003@gmail.com） 本文2026-11-18首发于 Welcome to Equinox's wiki！ ，最后修改于2026-11-18",
+      "published": "2026-11-18T11:05:01+00:00",
+      "published_text": "Wed, 18 Nov 2026 19:05:01 +0800"
+    },
+    {
+      "friend": "Equinox",
+      "site": "https://equinox.wiki/",
+      "feed": "https://equinox.wiki/index.xml",
+      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
+      "title": "[CH07]Improving GRPO for reinforcement learning",
+      "url": "https://blog.equinox.wiki/post/reasoning-from-scratch/ch07improving-grpo-for-reinforcement-learning/",
+      "summary": "[CH07]Improving GRPO for reinforcement learning 作者：Equinox（shixy2003@gmail.com） 本文2026-11-16首发于 Welcome to Equinox's wiki！ ，最后修改于2026-11-16",
+      "published": "2026-11-16T06:34:14+00:00",
+      "published_text": "Mon, 16 Nov 2026 14:34:14 +0800"
     },
     {
       "friend": "Yjy's blog",
@@ -493,39 +548,6 @@
       "published_text": "Fri, 23 Oct 2026 18:23:12 +0800"
     },
     {
-      "friend": "Equinox",
-      "site": "https://equinox.wiki/",
-      "feed": "https://equinox.wiki/index.xml",
-      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
-      "title": "论文速览 | MemT-1.0",
-      "url": "https://blog.equinox.wiki/post/paper-reading/agent-memory/parametriclatent/memt-1.0/",
-      "summary": "论文速览 | MemT-1.0 作者：Equinox（shixy2003@gmail.com） 本文2026-10-20首发于 Welcome to Equinox's wiki！ ，最后修改于2026-10-20",
-      "published": "2026-10-20T08:10:01+00:00",
-      "published_text": "Tue, 20 Oct 2026 16:10:01 +0800"
-    },
-    {
-      "friend": "Equinox",
-      "site": "https://equinox.wiki/",
-      "feed": "https://equinox.wiki/index.xml",
-      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
-      "title": "[Ch05]Inference-time scaling via self-refinement",
-      "url": "https://blog.equinox.wiki/post/reasoning-from-scratch/ch05inference-time-scaling/",
-      "summary": "[Ch05]Inference-time scaling via self-refinement 作者：Equinox（shixy2003@gmail.com） 本文2026-10-14首发于 Welcome to Equinox's wiki！ ，最后修改于2026-10-14",
-      "published": "2026-10-14T06:14:18+00:00",
-      "published_text": "Wed, 14 Oct 2026 14:14:18 +0800"
-    },
-    {
-      "friend": "Equinox",
-      "site": "https://equinox.wiki/",
-      "feed": "https://equinox.wiki/index.xml",
-      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
-      "title": "[CH04]Improving reasoning with inference-time scaling",
-      "url": "https://blog.equinox.wiki/post/reasoning-from-scratch/ch04improving-reasoning-with-inference-time-scaling/",
-      "summary": "[CH04]Improving reasoning with inference-time scaling 作者：Equinox（shixy2003@gmail.com） 本文2026-10-10首发于 Welcome to Equinox's wiki！ ，最后修改于2026-10-10",
-      "published": "2026-10-10T12:55:09+00:00",
-      "published_text": "Sat, 10 Oct 2026 20:55:09 +0800"
-    },
-    {
       "friend": "Arthal's ink",
       "site": "https://arthals.ink/",
       "feed": "https://arthals.ink/rss.xml",
@@ -535,28 +557,6 @@
       "summary": "医学部生存及跑路指北，如果你不排斥或热爱学医",
       "published": "2026-10-09T00:00:00+00:00",
       "published_text": "Fri, 09 Oct 2026 00:00:00 GMT"
-    },
-    {
-      "friend": "Equinox",
-      "site": "https://equinox.wiki/",
-      "feed": "https://equinox.wiki/index.xml",
-      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
-      "title": "[CH03]Evaluating Reasoning Models",
-      "url": "https://blog.equinox.wiki/post/reasoning-from-scratch/ch03evaluating-reasoning-models/",
-      "summary": "[CH03]Evaluating Reasoning Models 作者：Equinox（shixy2003@gmail.com） 本文2026-10-08首发于 Welcome to Equinox's wiki！ ，最后修改于2026-10-08",
-      "published": "2026-10-08T08:50:20+00:00",
-      "published_text": "Thu, 08 Oct 2026 16:50:20 +0800"
-    },
-    {
-      "friend": "Equinox",
-      "site": "https://equinox.wiki/",
-      "feed": "https://equinox.wiki/index.xml",
-      "avatar": "https://8504cc9c.cloudflare-imgbed-8qo.pages.dev/file/1779453776014_image.png",
-      "title": "论文精读 | Metis",
-      "url": "https://blog.equinox.wiki/post/paper-reading/agent-memory/parametriclatent/metis/",
-      "summary": "论文精读 | Metis 作者：Equinox（shixy2003@gmail.com） 本文2026-10-07首发于 Welcome to Equinox's wiki！ ，最后修改于2026-10-07",
-      "published": "2026-10-07T06:33:17+00:00",
-      "published_text": "Wed, 07 Oct 2026 14:33:17 +0800"
     },
     {
       "friend": "亭外日录",
