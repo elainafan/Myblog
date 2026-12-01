@@ -114,8 +114,11 @@
             height: var(--emoji-size);
             line-height: var(--emoji-size);
             border-radius: 100%;
-            bottom: 0;
-            right: -12px;
+            top: 50%;
+            left: 50%;
+            // Offset the badge by both radii plus a 2px gap.
+            transform: translate(-50%, -50%) rotate(25deg)
+                translateX(calc((var(--sidebar-avatar-size) + var(--emoji-size)) / 2 + 2px)) rotate(-25deg);
             text-align: center;
             font-size: var(--emoji-font-size);
             background-color: var(--card-background);
