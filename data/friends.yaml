@@ -31,7 +31,7 @@ friends:
     circle_reason: 未发现 RSS/Atom
   - name: Zhaoyi Tian
     site: https://zhaoyi-tian.cn
-    avatar: https://zhaoyi-tian.github.io/images/profile.png
+    avatar: /avatars/zhaoyi-tian.webp
     description: 故事的下一页
     circle: false
     circle_reason: 新站暂无公开文章，原 RSS 已失效
@@ -40,7 +40,7 @@ friends:
   - name: Hinai
     site: https://blog.woo.moe
     feed: https://blog.woo.moe/feed/
-    avatar: https://blog.woo.moe/usr/uploads/avatarCache/f5be63f0923cfda8988b9d73bffa8396.jpg
+    avatar: /avatars/hinai.webp
     description: 昙花一现
   - name: Elty-Nov
     site: https://elty-nov.github.io
@@ -70,7 +70,7 @@ friends:
     description: 你要听T4吗？
   - name: Masttf
     site: https://epiphyllum.masttf.fun
-    avatar: https://epiphyllum.masttf.fun/avatar.jpg
+    avatar: /avatars/masttf.jpg
     description: 退役Acmer 是个菜鸡
     circle: false
     circle_reason: 域名暂时不可达
@@ -102,7 +102,7 @@ friends:
     circle_reason: 站点暂时不可达
   - name: rhino
     site: https://rhinospace.website
-    avatar: https://www.rhinospace.website/friends/avatar
+    avatar: /avatars/rhino.jpg
     description: 希言自然
     circle: false
     circle_reason: 未发现 RSS/Atom

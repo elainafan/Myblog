@@ -23,11 +23,11 @@ links:
   - title: Zhaoyi Tian
     description: 故事的下一页
     website: https://zhaoyi-tian.cn
-    image: https://zhaoyi-tian.github.io/images/profile.png
+    image: /avatars/zhaoyi-tian.webp
   - title: Hinai
     description: 昙花一现
     website: https://blog.woo.moe
-    image: https://blog.woo.moe/usr/uploads/avatarCache/f5be63f0923cfda8988b9d73bffa8396.jpg
+    image: /avatars/hinai.webp
   - title: Elty-Nov
     description: Don't be afraid daybreak has come
     website: https://elty-nov.github.io
@@ -51,7 +51,7 @@ links:
   - title: Masttf
     description: 退役Acmer 是个菜鸡
     website: https://epiphyllum.masttf.fun
-    image: https://epiphyllum.masttf.fun/avatar.jpg
+    image: /avatars/masttf.jpg
   - title: Collapse179
     description: Try my 120%
     website: https://collapse179.github.io/
@@ -75,7 +75,7 @@ links:
   - title: rhino
     description: 希言自然
     website: https://rhinospace.website
-    image: https://www.rhinospace.website/friends/avatar
+    image: /avatars/rhino.jpg
   - title: dodola
     description: 要是人生能像星露谷就好了。✨
     website: https://dodolalorc.cn/
