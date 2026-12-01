@@ -73,6 +73,40 @@ class FeedLinkParser(HTMLParser):
             self.feed_urls.append(urljoin(self.base_url, href))
 
 
+class PostLinkParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.published_text = ""
+        self.title_parts: list[str] = []
+        self._title_tag = ""
+        self._title_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr = dict(attrs)
+        if tag == "time" and not self.published_text:
+            self.published_text = (attr.get("datetime") or "").strip()
+
+        if self._title_depth:
+            if tag == self._title_tag:
+                self._title_depth += 1
+            return
+        classes = (attr.get("class") or "").split()
+        if not self.title_parts and (
+            tag in {"h1", "h2", "h3", "h4", "h5", "h6"}
+            or any(name == "title" or name.endswith(("-title", "__title")) for name in classes)
+        ):
+            self._title_tag = tag
+            self._title_depth = 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == self._title_tag and self._title_depth:
+            self._title_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self._title_depth:
+            self.title_parts.append(data)
+
+
 def strip_comment(line: str) -> str:
     in_single = False
     in_double = False
@@ -229,13 +263,23 @@ def parse_html_index(html: bytes, friend: dict[str, Any]) -> list[dict[str, Any]
 
     for match in POST_LINK_RE.finditer(html.decode("utf-8", errors="ignore")):
         href = match.group("href").strip()
-        text = clean_text(match.group("body"))
-        if not href or not text:
-            continue
         if not DATED_PATH_RE.search(href):
             continue
-        dated = DATED_LINK_RE.search(text)
-        if not dated:
+
+        body = match.group("body")
+        metadata = PostLinkParser()
+        metadata.feed(body)
+        title = re.sub(r"\s+", " ", "".join(metadata.title_parts)).strip()
+        published_text = metadata.published_text
+        published = parse_date(published_text)
+        if not title or not published:
+            dated = DATED_LINK_RE.search(clean_text(body))
+            if dated:
+                title = title or dated.group("title")
+                if not published:
+                    published_text = dated.group("date")
+                    published = parse_date(published_text)
+        if not title or title in {"→", "↗"} or not published:
             continue
 
         url = normalize_post_url(href, site_url)
@@ -243,18 +287,17 @@ def parse_html_index(html: bytes, friend: dict[str, Any]) -> list[dict[str, Any]
             continue
         seen.add(url)
 
-        published = parse_date(dated.group("date"))
         posts.append(
             {
                 "friend": friend.get("name", ""),
                 "site": site_url,
                 "feed": friend.get("feed", "") or site_url,
                 "avatar": friend.get("avatar", ""),
-                "title": dated.group("title").strip(),
+                "title": title,
                 "url": url,
                 "summary": "",
-                "published": published.isoformat() if published else "",
-                "published_text": dated.group("date"),
+                "published": published.isoformat(),
+                "published_text": published_text,
             }
         )
 
