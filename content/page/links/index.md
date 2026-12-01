@@ -24,6 +24,10 @@ links:
     description: 深夜激情平台，内含精美算术魔法
     website: https://codeforces.com/
     image: codeforces-logo.png
+  - title: Bangumi
+    description: 一心一教，一生一念
+    website: https://bangumi.tv/
+    image: bangumi-logo.png
 
 menu:
     main: 
