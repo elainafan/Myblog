@@ -10,12 +10,14 @@ links:
     image: https://cdn.arthals.ink/Arthals.png 
   - title: Jing Xu's Site
     description: 上士闻道，勤而行之
-    website: https://iculizhi.github.io/
+    website: https://xj.editlife.cn/
     image: https://iculizhi.github.io/images/xj.jpg
+    status: unavailable
   - title: SunVapor's blog
     description: 静水流深
     website: https://www.sunvapor.site/
     image: /avatars/sunvapor.png
+    status: unavailable
   - title: YangTY
     description: 越过山川
     website: https://blog.imyangty.com/
@@ -52,6 +54,7 @@ links:
     description: 退役Acmer 是个菜鸡
     website: https://epiphyllum.masttf.fun
     image: /avatars/masttf.jpg
+    status: unavailable
   - title: Collapse179
     description: Try my 120%
     website: https://collapse179.github.io/

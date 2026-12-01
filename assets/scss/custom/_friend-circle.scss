@@ -1,3 +1,156 @@
+/* 友链分组 */
+.friend-links__heading,
+.friend-circle-inline__header h2 {
+  color: var(--card-text-color-main);
+  font-size: 2.2rem;
+  line-height: 1.25;
+}
+
+.friend-links {
+  display: grid;
+  gap: 22px;
+}
+
+.friend-links__heading {
+  margin: 0;
+}
+
+.friend-links section > .friend-links__heading {
+  margin-bottom: 14px;
+}
+
+.friend-links__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+
+  @include respond(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  article {
+    min-width: 0;
+
+    > a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-sizing: border-box;
+      min-height: 76px;
+      height: 100%;
+      padding: 12px 14px;
+    }
+  }
+
+  .article-image {
+    order: -1;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--card-separator-color);
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .article-details {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    gap: 4px;
+  }
+
+  .article-title,
+  .article-time {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .article-title {
+    margin: 0;
+    color: var(--card-text-color-main);
+    font-size: 1.6rem;
+    line-height: 1.3;
+  }
+
+  .article-time {
+    color: var(--card-text-color-secondary);
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+}
+
+.friend-links__grid article > a,
+.friend-links__summary {
+  border: 1px solid rgba(120, 130, 150, .22);
+  border-radius: 14px;
+  background: var(--card-background);
+  box-shadow: var(--shadow-l1);
+  transition: border-color .2s ease, box-shadow .2s ease;
+
+  &:hover {
+    border-color: var(--accent-color);
+    box-shadow: var(--shadow-l2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+  }
+}
+
+.friend-links__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-right: 2px solid var(--accent-color);
+    border-bottom: 2px solid var(--accent-color);
+    transform: rotate(-45deg);
+  }
+}
+
+.friend-links__bad-status {
+  &[open] > .friend-links__summary::after {
+    transform: rotate(45deg);
+  }
+
+  > .friend-links__grid {
+    margin-top: 12px;
+  }
+}
+
+.friend-links__empty {
+  margin: 12px 0 0;
+  color: var(--card-text-color-secondary);
+  font-size: 1.4rem;
+}
+
 /* 友链朋友圈 */
 .friend-circle-inline {
   margin-top: 34px;
@@ -14,9 +167,6 @@
 
   h2 {
     margin: 0 0 6px;
-    color: var(--card-text-color-main);
-    font-size: 2.2rem;
-    line-height: 1.25;
   }
 
   p {

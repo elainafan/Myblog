@@ -1,0 +1,25 @@
+{{ range $link := .links }}
+    {{ $description := $link.description | default $link.website }}
+    <article>
+        <a href="{{ $link.website }}" target="_blank" rel="noopener">
+            <div class="article-details">
+                {{ if $.grouped }}
+                    <h3 class="article-title" title="{{ $link.title }}">{{ $link.title }}</h3>
+                {{ else }}
+                    <h2 class="article-title">{{ $link.title }}</h2>
+                {{ end }}
+                <footer class="article-time"{{ if $.grouped }} title="{{ $description }}"{{ end }}>{{ $description }}</footer>
+            </div>
+
+            {{ with $link.image }}
+                {{ $permalink := . }}
+                {{ with ($.page.Resources.GetMatch (printf "%s" (. | safeURL))) }}
+                    {{ $permalink = .RelPermalink }}
+                {{ end }}
+                <div class="article-image">
+                    <img src="{{ $permalink }}" alt="" loading="lazy">
+                </div>
+            {{ end }}
+        </a>
+    </article>
+{{ end }}
