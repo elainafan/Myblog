@@ -43,6 +43,7 @@
       min-height: 85px;
       height: 100%;
       padding: 12px 14px;
+      background: var(--card-background);
     }
   }
 
@@ -95,7 +96,6 @@
 .friend-links__summary {
   border: 1px solid rgba(120, 130, 150, .22);
   border-radius: 14px;
-  background: var(--card-background);
   box-shadow: var(--shadow-l1);
 
   &:focus-visible {
