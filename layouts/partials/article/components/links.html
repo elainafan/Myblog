@@ -29,9 +29,9 @@
                 <p class="friend-links__empty">目前没有无法访问的友链。</p>
             {{ end }}
         </details>
-    </div>
 
-    {{ partial "article/components/friend-circle" . }}
+        {{ partial "article/components/friend-circle" . }}
+    </div>
 {{ else }}
     <div class="article-list--compact links">
         {{ partial "article/components/link-cards" (dict "page" . "links" .Params.links) }}
