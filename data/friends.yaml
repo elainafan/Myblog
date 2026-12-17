@@ -6,12 +6,14 @@ settings:
   timeout: 8
   retries: 2
 
+# Cards use name/site/avatar/description. Set show: false to hide a card,
+# status: unavailable to group it, or circle: false to skip feed updates.
 friends:
   - name: Arthal's ink
     site: https://arthals.ink/
     feed: https://arthals.ink/rss.xml
     avatar: https://cdn.arthals.ink/Arthals.png
-    description: 所见高山远暮，阔云流风；所幸岁月盈余，了无拘束
+    description: 所见高山远木，阔云流风；所幸岁月盈余，了无拘束
   - name: Jing Xu's Site
     site: https://xj.editlife.cn/
     feed: https://iculizhi.github.io/feed.xml
@@ -19,6 +21,7 @@ friends:
     description: 上士闻道，勤而行之
   - name: SunVapor's blog
     site: https://www.sunvapor.site/
+    status: unavailable
     avatar: /avatars/sunvapor.png
     description: 静水流深
     circle: false
@@ -67,9 +70,10 @@ friends:
     site: https://blog.ccomm.top/
     feed: https://blog.ccomm.top/rss.xml
     avatar: https://avatars.githubusercontent.com/u/147143261
-    description: 你要听T4吗？
+    description: 你要吃C4吗？
   - name: Masttf
     site: https://epiphyllum.masttf.fun
+    status: unavailable
     avatar: /avatars/masttf.jpg
     description: 退役Acmer 是个菜鸡
     circle: false

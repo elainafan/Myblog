@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -354,7 +355,9 @@ def find_declared_feeds(site_url: str, timeout: int, retries: int) -> list[str]:
 
 def validate_feed(url: str, timeout: int, retries: int) -> bytes:
     feed_xml = fetch_text(url, timeout, retries)
-    ElementTree.fromstring(feed_xml)
+    root = ElementTree.fromstring(feed_xml)
+    if local_name(root.tag).lower() not in {"rss", "feed", "rdf"}:
+        raise ValueError("Unexpected feed format")
     return feed_xml
 
 
@@ -442,6 +445,11 @@ def main() -> int:
 
     friends_path = Path(args.friends)
     output_path = Path(args.output)
+    previous = json.loads(output_path.read_text(encoding="utf-8")) if output_path.exists() else {}
+    cached: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for post in previous.get("posts", []):
+        cached.setdefault((post["friend"], post["site"]), []).append(post)
+
     raw_config = parse_simple_yaml(friends_path)
     settings = DEFAULT_SETTINGS | dict(raw_config.get("settings") or {})
     friends = [normalize_friend(friend) for friend in raw_config.get("friends", [])]
@@ -460,6 +468,7 @@ def main() -> int:
         if not friend["circle"]:
             friend_status[name]["status"] = "skipped"
             continue
+        last_posts = cached.get((name, friend["site"]), [])
         try:
             friend_timeout = int(friend.get("timeout") or timeout)
             friend_retries = int(friend.get("retries") or retries)
@@ -468,6 +477,8 @@ def main() -> int:
                 friend["feed"] = feed_url
                 friend_status[name]["feed"] = feed_url
                 posts = parse_feed(feed_xml, friend)
+                if not posts and last_posts:
+                    raise ValueError("Previously populated feed has no entries")
             except (urllib.error.URLError, TimeoutError, ElementTree.ParseError, ValueError):
                 posts = parse_html_sources(friend, friend_timeout, friend_retries)
                 friend_status[name]["feed"] = friend["site"]
@@ -475,8 +486,12 @@ def main() -> int:
                     raise ValueError("feed not found and no dated posts found in HTML")
         except (urllib.error.URLError, TimeoutError, ElementTree.ParseError, ValueError) as exc:
             friend_status[name]["status"] = "warning"
-            warnings.append({"friend": name, "message": str(exc)})
-            continue
+            message = str(exc)
+            if last_posts:
+                message = "本次抓取失败，暂时显示上次抓取的文章。"
+                friend_status[name]["feed"] = last_posts[0].get("feed", friend["feed"])
+            warnings.append({"friend": name, "message": message})
+            posts = [{**post, "avatar": friend["avatar"]} for post in last_posts]
 
         filtered: list[dict[str, Any]] = []
         for post in posts:
@@ -507,14 +522,19 @@ def main() -> int:
         "warnings": warnings,
         "posts": deduped[: int(settings["max_posts"])],
     }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(f"wrote {output_path} with {len(payload['posts'])} posts")
+    print(f"checked {len(friends)} friends at {now.isoformat()}")
     if warnings:
         print(f"{len(warnings)} warning(s); build can continue", file=sys.stderr)
+    if previous and {**previous, "generated_at": payload["generated_at"]} == payload:
+        print("No change to friend circle data.")
+        return 0
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output_path.parent) as folder:
+        pending = Path(folder) / output_path.name
+        pending.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        pending.replace(output_path)
+    print(f"wrote {output_path} with {len(payload['posts'])} posts")
     return 0
 
 

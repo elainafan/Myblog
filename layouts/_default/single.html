@@ -26,7 +26,7 @@
 {{ define "main" }}
     {{ partial "article/article.html" . }}
 
-    {{ if .Params.links }}
+    {{ if or .Params.links .Params.friendCircle (eq .Params.slug "friends") }}
         {{ partial "article/components/links" . }}
     {{ end }}
 

@@ -1,11 +1,13 @@
 {{ if or .Params.friendCircle (eq .Params.slug "friends") }}
     {{ $common := slice }}
     {{ $unavailable := slice }}
-    {{ range .Params.links }}
+    {{ range site.Data.friends.friends }}
+        {{ if eq .show false }}{{ continue }}{{ end }}
+        {{ $card := dict "title" .name "website" .site "image" .avatar "description" .description }}
         {{ if eq .status "unavailable" }}
-            {{ $unavailable = $unavailable | append . }}
+            {{ $unavailable = $unavailable | append $card }}
         {{ else }}
-            {{ $common = $common | append . }}
+            {{ $common = $common | append $card }}
         {{ end }}
     {{ end }}
 

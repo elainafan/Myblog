@@ -6,7 +6,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import urllib.error
+import tempfile
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -67,10 +68,11 @@ def normalize_item(item: dict[str, Any]) -> dict[str, Any]:
 
 def fetch_collections(user: str, subject_type: int, limit: int, timeout: int) -> dict[str, Any]:
     items: list[dict[str, Any]] = []
-    offset = 0
+    seen: set[int] = set()
     total = None
 
-    while True:
+    while total is None or len(items) < total:
+        offset = len(items)
         query = urllib.parse.urlencode(
             {
                 "subject_type": subject_type,
@@ -81,19 +83,37 @@ def fetch_collections(user: str, subject_type: int, limit: int, timeout: int) ->
         url = f"{API_ROOT}/users/{urllib.parse.quote(user)}/collections?{query}"
         data = fetch_json(url, timeout)
 
-        page_items = data.get("data") or []
-        items.extend(normalize_item(item) for item in page_items)
-        total = data.get("total", len(items))
+        if not isinstance(data, dict) or not isinstance(data.get("data"), list):
+            raise ValueError(f"Missing Bangumi collection page at offset {offset}")
+        count = data.get("total")
+        if type(count) is not int or count < 0 or (total is not None and count != total):
+            raise ValueError("Missing or inconsistent Bangumi collection total")
+        total = count
+        batch = data["data"]
+        if data.get("offset", offset) != offset or offset + len(batch) > total:
+            raise ValueError(f"Inconsistent Bangumi page at offset {offset}")
+        if not batch and offset < total:
+            raise ValueError(f"Received only {offset} of {total} Bangumi items")
 
-        offset += len(page_items)
-        if not page_items or offset >= total:
-            break
+        for item in batch:
+            if not isinstance(item, dict):
+                raise ValueError("Invalid Bangumi collection entry")
+            subject_id = item.get("subject_id")
+            if type(subject_id) is not int or subject_id <= 0 or subject_id in seen:
+                raise ValueError(f"Missing or duplicate Bangumi subject at offset {offset}")
+            subject = item.get("subject")
+            if (not isinstance(subject, dict) or subject.get("id") != subject_id
+                    or item.get("subject_type") != subject_type
+                    or not isinstance(subject.get("images") or {}, dict)):
+                raise ValueError(f"Inconsistent Bangumi subject {subject_id}")
+            seen.add(subject_id)
+            items.append(normalize_item(item))
 
     return {
         "source": "bangumi",
         "user": user,
         "subject_type": subject_type,
-        "total": total or len(items),
+        "total": total,
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "data": items,
     }
@@ -108,17 +128,25 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
 
-    try:
-        data = fetch_collections(args.user, args.subject_type, args.limit, args.timeout)
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        print(f"Failed to fetch Bangumi collections: {exc}", file=sys.stderr)
-        return 1
+    if args.limit < 1 or args.timeout < 1:
+        parser.error("--limit and --timeout must be positive")
+
+    # Restart pagination on a transient error: collection order may have changed.
+    for attempt in range(3):
+        try:
+            data = fetch_collections(args.user, args.subject_type, args.limit, args.timeout)
+            break
+        except (OSError, ValueError) as exc:
+            print(f"Failed to fetch Bangumi collections: {exc}", file=sys.stderr)
+            if attempt == 2:
+                return 1
+            time.sleep(2 ** attempt)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    with tempfile.TemporaryDirectory(dir=args.output.parent) as folder:
+        pending = Path(folder) / args.output.name
+        pending.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        pending.replace(args.output)
     print(f"Wrote {len(data['data'])} Bangumi items to {args.output}")
     return 0
 
