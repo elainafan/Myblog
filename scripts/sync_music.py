@@ -352,6 +352,7 @@ class BilibiliTrack(NamedTuple):
     cid: int
     cover_url: str
     info: dict[str, Any]
+    duration: int = 0
 
 
 def read_track_plan(medias: list[dict[str, Any]], cookie: str | None) -> list[BilibiliTrack]:
@@ -387,7 +388,8 @@ def read_track_plan(medias: list[dict[str, Any]], cookie: str | None) -> list[Bi
             override = overrides.get(folder_key(directory), overrides.get(directory.name, {}))
             for key in ("name", "artist"):
                 info[key] = override.get(key) or info[key]
-            tracks.append(BilibiliTrack(directory, part["cid"], media.get("cover") or "", info))
+            tracks.append(BilibiliTrack(directory, part["cid"], media.get("cover") or "", info,
+                                        int(part.get("duration") or 0)))
     return tracks
 
 
@@ -435,6 +437,38 @@ def download_audio(track: BilibiliTrack, staging: Path, executable: str) -> None
     fetch_public_audio(track, staging / "music.m4a")
 
 
+def verify_download(directory: Path, duration: int) -> None:
+    """Check staged audio before replacing an existing track or its index."""
+    path = find_audio(directory)
+    if not path or not path.stat().st_size:
+        raise RuntimeError(f"Missing audio in {directory.name}")
+    if path.suffix.lower() == ".m4a":
+        # Interrupted DASH downloads can still advertise the full duration.
+        size = path.stat().st_size
+        with path.open("rb") as stream:
+            while stream.tell() < size:
+                start = stream.tell()
+                header = stream.read(8)
+                length = int.from_bytes(header[:4], "big")
+                if length == 1:
+                    length = int.from_bytes(stream.read(8), "big")
+                elif length == 0:
+                    length = size - start
+                if len(header) < 8 or length < stream.tell() - start or start + length > size:
+                    raise RuntimeError(f"Truncated M4A file: {path}")
+                stream.seek(start + length)
+
+    if shutil.which("ffmpeg"):
+        result = subprocess.run(
+            ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-progress", "pipe:1",
+             "-i", str(path), "-map", "0:a:0", "-f", "null", "-"],
+            capture_output=True, text=True, errors="replace",
+        )
+        times = re.findall(r"^out_time_us=(\d+)$", result.stdout, re.MULTILINE)
+        if result.returncode or not times or int(times[-1]) / 1_000_000 < duration - 2:
+            raise RuntimeError(f"Incomplete or undecodable audio: {path}")
+
+
 def stale_tracks(expected: set[Path]) -> list[Path]:
     return sorted(directory for directory in BILIBILI_MUSIC.rglob("*")
                   if directory not in expected and not directory.is_symlink() and has_audio(directory))
@@ -474,6 +508,7 @@ def sync_bilibili(args: argparse.Namespace) -> None:
             pending.mkdir(parents=True)
             if args.force or not has_audio(track.directory):
                 download_audio(track, pending, args.yt_dlp)
+                verify_download(pending, track.duration)
             if track.cover_url and (args.force or not (track.directory / "cover.jpg").is_file()):
                 download_file(track.cover_url, pending / "cover.jpg")
             if load_json(track.directory / "info.json", {}) != track.info:

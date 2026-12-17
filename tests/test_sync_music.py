@@ -49,6 +49,7 @@ class SyncMusicTests(unittest.TestCase):
              patch.object(music, "fetch_bilibili_favorite", return_value=self.favorites), \
              patch.object(music, "fetch_bilibili_pages", return_value=[{"cid": 42, "page": 1}]), \
              patch.object(music, "download_audio", side_effect=download), \
+             patch.object(music, "verify_download"), \
              redirect_stdout(output), redirect_stderr(output):
             status = music.main()
         return status, output.getvalue()
@@ -95,6 +96,24 @@ class SyncMusicTests(unittest.TestCase):
                                        "medias": [{"type": 2, "bvid": "current"}]}}
         with patch.object(music, "http_get_json", return_value=payload), self.assertRaises(RuntimeError):
             music.fetch_bilibili_favorite("1", None)
+
+    def test_rejects_truncated_audio_even_without_ffmpeg(self):
+        folder = self.bili / "current"
+        # The mdat box claims 64 bytes, but the download ended in the middle.
+        (folder / "music.m4a").write_bytes(b"\x00\x00\x00\x0cftypM4A \x00\x00\x00\x40mdatshort")
+        with patch.object(music.shutil, "which", return_value=None):
+            with self.assertRaisesRegex(RuntimeError, "Truncated M4A"):
+                music.verify_download(folder, 296)
+
+    def test_checks_decoded_time_against_the_selected_part(self):
+        folder = self.bili / "current"
+        (folder / "music.m4a").write_bytes(b"\x00\x00\x00\x0cftypM4A \x00\x00\x00\x0cmdatdata")
+        result = Namespace(returncode=0, stdout="out_time_us=128000000\n")
+        with patch.object(music.shutil, "which", return_value="ffmpeg"), \
+             patch.object(music.subprocess, "run", return_value=result):
+            with self.assertRaisesRegex(RuntimeError, "Incomplete"):
+                music.verify_download(folder, 296)
+            music.verify_download(folder, 128)
 
     def test_banned_upload_and_multipart_identity(self):
         included = "BV1Q2421M7pf"  # Only Everyday World (P2) is eligible.
