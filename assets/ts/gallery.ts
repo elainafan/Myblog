@@ -15,20 +15,14 @@ interface PhotoSwipeItem {
 }
 
 class StackGallery {
-    private galleryUID: number;
     private items: PhotoSwipeItem[] = [];
+    private lightbox?: { close: () => void };
 
-    constructor(container: HTMLElement, galleryUID = 1) {
-        if (window.PhotoSwipe == undefined || window.PhotoSwipeUI_Default == undefined) {
-            console.error("PhotoSwipe lib not loaded.");
-            return;
-        }
-
-        this.galleryUID = galleryUID;
-
+    constructor(container: HTMLElement, signal: AbortSignal) {
         StackGallery.createGallery(container);
         this.loadItems(container);
-        this.bindClick();
+        this.bindClick(signal);
+        signal.addEventListener('abort', () => this.lightbox?.close(), { once: true });
     }
 
     private static imageDimensions(img: HTMLImageElement) {
@@ -169,14 +163,18 @@ class StackGallery {
         }
     }
 
-    public open(index: number) {
+    public open(index: number, origin?: HTMLElement) {
         const pswp = document.querySelector('.pswp') as HTMLDivElement;
+        if (!pswp || !this.items[index] || !window.PhotoSwipe || !window.PhotoSwipeUI_Default) {
+            return false;
+        }
         const ps = new window.PhotoSwipe(pswp, window.PhotoSwipeUI_Default, this.items, {
             index: index,
-            galleryUID: this.galleryUID,
+            galleryUID: 1,
             history: false,
-            getThumbBoundsFn: (index) => {
-                const thumbnail = this.items[index].el.getElementsByTagName('img')[0],
+            getThumbBoundsFn: (thumbIndex: number) => {
+                const figure = thumbIndex === index && origin ? origin : this.items[thumbIndex].el;
+                const thumbnail = figure.getElementsByTagName('img')[0],
                     pageYScroll = window.pageYOffset || document.documentElement.scrollTop,
                     rect = thumbnail.getBoundingClientRect();
 
@@ -184,15 +182,20 @@ class StackGallery {
             }
         });
 
+        this.lightbox = ps;
+        ps.listen('destroy', () => {
+            if (this.lightbox === ps) this.lightbox = undefined;
+        });
         ps.init();
+        return true;
     }
 
-    private bindClick() {
+    private bindClick(signal: AbortSignal) {
         for (const [index, item] of this.items.entries()) {
             const a = item.el.querySelector('a');
 
-            a.addEventListener('click', (e) => {
-                e.preventDefault();
+            a?.addEventListener('click', (e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 const img = item.el.querySelector('img');
                 if (img) {
                     const dimensions = StackGallery.imageDimensions(img);
@@ -202,8 +205,8 @@ class StackGallery {
                     item.src = link?.href || img.src;
                     item.msrc = img.getAttribute('data-thumb') || img.src;
                 }
-                this.open(index);
-            })
+                if (this.open(index)) e.preventDefault();
+            }, { signal });
         }
     }
 }

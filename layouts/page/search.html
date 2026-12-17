@@ -2,8 +2,8 @@
 {{ define "main" }}
 <form action="{{ .RelPermalink }}" class="search-form" data-result-title="{{ T "search.resultTitle" }}"{{ with .OutputFormats.Get "json" }} data-json="{{ .RelPermalink }}"{{ end }}>
     <p>
-        <label>{{ T "search.title" }}</label>
-        <input name="keyword" placeholder="{{ T `search.placeholder` }}" />
+        <label for="site-search-keyword">{{ T "search.title" }}</label>
+        <input id="site-search-keyword" name="keyword" placeholder="{{ T `search.placeholder` }}" />
     </p>
 
     <button title="{{ T `search.title` }}">
@@ -12,8 +12,9 @@
 </form>
 
 <div class="search-result">
-    <h3 class="search-result--title section-title"></h3>
-    <div class="search-result--list article-list--compact"></div>
+    <h3 class="search-result--title section-title" role="status" aria-live="polite"></h3>
+    <div id="search-results" class="search-result--list article-list--compact"></div>
+    <button type="button" class="search-result--more" data-search-more aria-controls="search-results" hidden>加载更多</button>
 </div>
 
 {{ partialCached "footer/footer" . }}

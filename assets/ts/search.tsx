@@ -4,9 +4,7 @@ interface pageData {
     permalink: string,
     content: string,
     image?: string,
-    series?: string,
-    preview: string,
-    matchCount: number
+    series?: string
 }
 
 interface match {
@@ -35,29 +33,165 @@ function replaceHTMLEnt(str) {
     return str.replace(/[&<>"]/g, replaceTag);
 }
 
-function escapeRegExp(string) {
+function escapeRegExp(string: string) {
     return string.replace(/[.*+\-?^${}()|[\]\\]/g, '\\$&');
 }
 
+const PAGE_SIZE = 20;
+const indexes = new Map<string, Promise<pageData[]>>();
+let previousView: { url: string; count: number } | undefined;
+
+function loadIndex(url: string) {
+    const cached = indexes.get(url);
+    if (cached) return cached;
+
+    const request = fetch(url).then(response => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+    }).then(data => {
+        if (!Array.isArray(data)) throw new Error('Invalid search index');
+        return data as pageData[];
+    }).catch(error => {
+        indexes.delete(url);
+        throw error;
+    });
+    indexes.set(url, request);
+    return request;
+}
+
+function matches(text: string, pattern: RegExp): match[] {
+    return Array.from(text.matchAll(pattern), hit => ({
+        start: hit.index!,
+        end: hit.index! + hit[0].length
+    }));
+}
+
 class Search {
-    private data?: Promise<pageData[]>;
+    private readonly input: HTMLInputElement;
+    private readonly list: HTMLElement;
+    private readonly resultTitle: HTMLElement;
+    private readonly more: HTMLButtonElement;
     private requestId = 0;
-    readonly form: HTMLFormElement;
-    private input: HTMLInputElement;
-    private list: HTMLDivElement;
-    private resultTitle: HTMLHeadElement;
-    private resultTitleTemplate: string;
+    private query = '';
+    private pattern: RegExp;
+    private results: pageData[] = [];
+    private rendered = 0;
 
-    constructor({ form, input, list, resultTitle, resultTitleTemplate }) {
-        this.form = form;
-        this.input = input;
-        this.list = list;
-        this.resultTitle = resultTitle;
-        this.resultTitleTemplate = resultTitleTemplate;
+    constructor(private readonly form: HTMLFormElement, signal: AbortSignal, scrollPosition?: [number, number]) {
+        this.input = form.querySelector('input')!;
+        this.list = document.querySelector('.search-result--list')!;
+        this.resultTitle = document.querySelector('.search-result--title')!;
+        this.more = document.querySelector('[data-search-more]')!;
 
-        this.handleQueryString();
-        window.addEventListener('popstate', this.onPopState);
-        this.bindSearchForm();
+        let composing = false;
+        const submit = () => {
+            const value = this.input.value.trim();
+            if (value === this.query) return;
+            this.updateQuery(value);
+        };
+        this.input.addEventListener('compositionstart', () => { composing = true; }, { signal });
+        this.input.addEventListener('compositionend', () => {
+            composing = false;
+            submit();
+        }, { signal });
+        this.input.addEventListener('input', event => {
+            if (!composing && !(event as InputEvent).isComposing) submit();
+        }, { signal });
+        this.form.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!composing) this.updateQuery(this.input.value.trim());
+        }, { signal });
+        this.more.addEventListener('click', () => this.appendResults(PAGE_SIZE), { signal });
+        window.addEventListener('popstate', () => this.restoreQuery(), { signal });
+        signal.addEventListener('abort', () => { ++this.requestId; }, { once: true });
+        this.restoreQuery(scrollPosition);
+    }
+
+    private restoreQuery(scrollPosition?: [number, number]) {
+        const url = new URL(location.href);
+        if (url.pathname !== new URL(this.form.action).pathname) return;
+        const query = (url.searchParams.get('keyword') || '').trim();
+        this.input.value = query;
+        const count = previousView?.url === url.href ? previousView.count : PAGE_SIZE;
+        this.search(query, count, scrollPosition);
+    }
+
+    private updateQuery(query: string) {
+        const url = new URL(location.href);
+        if (query) url.searchParams.set('keyword', query);
+        else url.searchParams.delete('keyword');
+
+        history.replaceState({ ...history.state, url: url.href }, '', url.href);
+        this.search(query, PAGE_SIZE);
+    }
+
+    private async search(query: string, count: number, scrollPosition?: [number, number]) {
+        const requestId = ++this.requestId;
+        this.query = query;
+        this.results = [];
+        this.rendered = 0;
+        this.more.hidden = true;
+        this.list.replaceChildren();
+        this.list.setAttribute('aria-busy', String(Boolean(query)));
+        if (!query) {
+            this.resultTitle.textContent = '';
+            previousView = undefined;
+            return;
+        }
+
+        this.resultTitle.textContent = '正在搜索…';
+        const start = performance.now();
+        let data: pageData[];
+        try {
+            data = await loadIndex(this.form.dataset.json!);
+        } catch {
+            if (requestId === this.requestId) {
+                this.list.setAttribute('aria-busy', 'false');
+                this.resultTitle.textContent = '搜索索引加载失败，请重试。';
+            }
+            return;
+        }
+        if (requestId !== this.requestId || !this.form.isConnected) return;
+
+        this.pattern = new RegExp(query.split(/\s+/).map(escapeRegExp).join('|'), 'gi');
+        const pattern = this.pattern;
+        this.results = data.map(item => ({
+            item,
+            hits: (item.title.match(pattern)?.length || 0) + (item.content.match(pattern)?.length || 0)
+        })).filter(entry => entry.hits > 0)
+            .sort((a, b) => b.hits - a.hits)
+            .map(entry => entry.item);
+
+        this.appendResults(count);
+        this.resultTitle.textContent = this.form.dataset.resultTitle!
+            .replace('#PAGES_COUNT', String(this.results.length))
+            .replace('#TIME_SECONDS', ((performance.now() - start) / 1000).toPrecision(1));
+        this.list.setAttribute('aria-busy', 'false');
+        // PJAX attempts to scroll while the asynchronous results are still empty.
+        if (scrollPosition) {
+            window.scrollTo({ left: scrollPosition[0], top: scrollPosition[1], behavior: 'instant' });
+        }
+    }
+
+    private appendResults(count: number) {
+        const fragment = document.createDocumentFragment();
+        for (const item of this.results.slice(this.rendered, this.rendered + count)) {
+            const titleHits = matches(item.title, this.pattern);
+            const contentHits = matches(item.content, this.pattern);
+            const title = titleHits.length
+                ? Search.processMatches(item.title, titleHits, false)
+                : replaceHTMLEnt(item.title);
+            const preview = contentHits.length
+                ? Search.processMatches(item.content, contentHits)
+                : replaceHTMLEnt(item.content.slice(0, 140));
+            fragment.append(Search.render({ ...item, title, preview }));
+            this.rendered++;
+        }
+        this.list.append(fragment);
+        this.more.hidden = this.rendered >= this.results.length;
+        this.more.textContent = `加载更多（${this.rendered} / ${this.results.length}）`;
+        previousView = { url: location.href, count: Math.max(PAGE_SIZE, this.rendered) };
+        window.pjax?.refresh(this.list);
     }
 
     /**
@@ -131,175 +265,7 @@ class Search {
         return resultArray.join('');
     }
 
-    private async searchKeywords(keywords: string[]) {
-        const rawData = await this.getData();
-        const results: pageData[] = [];
-
-        const regex = new RegExp(keywords.filter(Boolean).map(escapeRegExp).join('|'), 'gi');
-
-        for (const item of rawData) {
-            const titleMatches: match[] = [],
-                contentMatches: match[] = [];
-
-            let result = {
-                ...item,
-                title: replaceHTMLEnt(item.title),
-                preview: '',
-                matchCount: 0
-            }
-
-            const contentMatchAll = item.content.matchAll(regex);
-            for (const match of Array.from(contentMatchAll)) {
-                contentMatches.push({
-                    start: match.index,
-                    end: match.index + match[0].length
-                });
-            }
-
-            const titleMatchAll = item.title.matchAll(regex);
-            for (const match of Array.from(titleMatchAll)) {
-                titleMatches.push({
-                    start: match.index,
-                    end: match.index + match[0].length
-                });
-            }
-
-            if (titleMatches.length > 0) result.title = Search.processMatches(result.title, titleMatches, false);
-            if (contentMatches.length > 0) {
-                result.preview = Search.processMatches(result.content, contentMatches);
-            }
-            else {
-                /// If there are no matches in the content, use the first 140 characters as preview
-                result.preview = replaceHTMLEnt(result.content.substring(0, 140));
-            }
-
-            result.matchCount = titleMatches.length + contentMatches.length;
-            if (result.matchCount > 0) results.push(result);
-        }
-
-        /// Result with more matches appears first
-        return results.sort((a, b) => {
-            return b.matchCount - a.matchCount;
-        });
-    }
-
-    private async doSearch(keywords: string[]) {
-        const startTime = performance.now();
-
-        const requestId = ++this.requestId;
-        let results: pageData[];
-        try {
-            results = await this.searchKeywords(keywords);
-        } catch {
-            if (requestId === this.requestId && this.form.isConnected) {
-                this.list.replaceChildren();
-                this.resultTitle.textContent = '搜索索引加载失败，请重试。';
-            }
-            return;
-        }
-        if (requestId !== this.requestId || !this.form.isConnected) return;
-        this.list.replaceChildren();
-
-        for (const item of results) {
-            this.list.append(Search.render(item));
-        }
-
-        const endTime = performance.now();
-
-        this.resultTitle.innerText = this.generateResultTitle(results.length, ((endTime - startTime) / 1000).toPrecision(1));
-
-        window.pjax?.refresh(this.list);
-    }
-
-    private generateResultTitle(resultLen, time) {
-        return this.resultTitleTemplate.replace("#PAGES_COUNT", resultLen).replace("#TIME_SECONDS", time);
-    }
-
-    private getData(): Promise<pageData[]> {
-        if (!this.data) {
-            this.data = fetch(this.form.dataset.json).then(response => {
-                if (!response.ok) throw new Error(String(response.status));
-                return response.json();
-            }).catch(error => {
-                this.data = undefined;
-                throw error;
-            });
-        }
-        return this.data;
-    }
-
-    private bindSearchForm() {
-        let lastSearch = '';
-
-        const eventHandler = (e) => {
-            e.preventDefault();
-            const keywords = this.input.value.trim();
-
-            Search.updateQueryString(keywords, true);
-
-            if (keywords === '') {
-                lastSearch = '';
-                return this.clear();
-            }
-
-            if (lastSearch === keywords && e.type !== 'submit') return;
-            lastSearch = keywords;
-
-            this.doSearch(keywords.split(' '));
-        }
-
-        this.form.addEventListener('submit', eventHandler);
-        this.input.addEventListener('input', eventHandler);
-        this.input.addEventListener('compositionend', eventHandler);
-    }
-
-    private clear() {
-        ++this.requestId;
-        this.list.replaceChildren();
-        this.resultTitle.innerText = '';
-    }
-
-    private onPopState = () => {
-        if (this.form.isConnected) this.handleQueryString();
-    };
-
-    destroy() {
-        window.removeEventListener('popstate', this.onPopState);
-    }
-
-    private handleQueryString() {
-        const pageURL = new URL(window.location.toString());
-        const keywords = pageURL.searchParams.get('keyword');
-        this.input.value = keywords || '';
-
-        if (keywords) {
-            this.doSearch(keywords.split(' '));
-        }
-        else {
-            this.clear()
-        }
-    }
-
-    private static updateQueryString(keywords: string, replaceState = false) {
-        const pageURL = new URL(window.location.toString());
-
-        if (keywords === '') {
-            pageURL.searchParams.delete('keyword')
-        }
-        else {
-            pageURL.searchParams.set('keyword', keywords);
-        }
-
-        if (replaceState) {
-            const state = window.history.state;
-            window.history.replaceState(state && { ...state, url: pageURL.href }, '', pageURL.href);
-        }
-        else {
-            window.history.pushState('', '', pageURL.toString());
-        }
-    }
-
-    public static render(item: pageData) {
+    private static render(item: pageData & { preview: string }) {
         return <article>
             <a href={item.permalink}>
                 <div class="article-details">
@@ -323,21 +289,9 @@ declare global {
     }
 }
 
-let activeSearch: Search | undefined;
-
-export function searchInit() {
+export function searchInit(signal: AbortSignal, scrollPosition?: [number, number]) {
     const form = document.querySelector<HTMLFormElement>('form[data-result-title][data-json]');
-    if (activeSearch?.form === form) return;
-    activeSearch?.destroy();
-    activeSearch = undefined;
-    if (!form) return;
-    activeSearch = new Search({
-        form,
-        input: form.querySelector('input'),
-        list: document.querySelector('.search-result--list'),
-        resultTitle: document.querySelector('.search-result--title'),
-        resultTitleTemplate: form.dataset.resultTitle
-    });
+    if (form) new Search(form, signal, scrollPosition);
 }
 
 export default Search;

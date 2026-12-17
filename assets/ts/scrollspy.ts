@@ -1,9 +1,11 @@
 // Implements a scroll spy system for the ToC, displaying the current section with an indicator and scrolling to it when needed.
 
 // Inspired from https://gomakethings.com/debouncing-your-javascript-events/
-function debounced(func: Function) {
-    let timeout;
+function debounced(func: () => void, signal: AbortSignal) {
+    let timeout = 0;
+    signal.addEventListener('abort', () => window.cancelAnimationFrame(timeout), { once: true });
     return () => {
+        if (signal.aborted) return;
         if (timeout) {
             window.cancelAnimationFrame(timeout);
         }
@@ -16,8 +18,6 @@ const headersQuery = ".article-content h1[id], .article-content h2[id], .article
 const tocQuery = "#TableOfContents";
 const navigationQuery = "#TableOfContents li";
 const activeClass = "active-class";
-
-let cleanupScrollspy: (() => void) | undefined;
 
 function scrollToTocElement(tocElement: HTMLElement, scrollableNavigation: HTMLElement) {
     const navigationRect = scrollableNavigation.getBoundingClientRect();
@@ -59,10 +59,7 @@ function computeOffsets(headers: NodeListOf<Element>) {
     return sectionsOffsets;
 }
 
-function setupScrollspy() {
-    cleanupScrollspy?.();
-    cleanupScrollspy = undefined;
-
+function setupScrollspy(signal: AbortSignal) {
     let headers = document.querySelectorAll(headersQuery);
     if (headers.length === 0) {
         console.warn("No header matched query", headers);
@@ -86,10 +83,10 @@ function setupScrollspy() {
     // We need to avoid scrolling when the user is actively interacting with the ToC. Otherwise, if the user clicks on a link in the ToC,
     // we would scroll their view, which is not optimal usability-wise.
     let tocHovered: boolean = false;
-    const mouseenterHandler = debounced(() => tocHovered = true);
-    const mouseleaveHandler = debounced(() => tocHovered = false);
-    scrollableNavigation.addEventListener("mouseenter", mouseenterHandler);
-    scrollableNavigation.addEventListener("mouseleave", mouseleaveHandler);
+    const mouseenterHandler = () => { tocHovered = true; };
+    const mouseleaveHandler = () => { tocHovered = false; };
+    scrollableNavigation.addEventListener("mouseenter", mouseenterHandler, { signal });
+    scrollableNavigation.addEventListener("mouseleave", mouseleaveHandler, { signal });
 
     let activeSectionLink: Element;
 
@@ -134,8 +131,8 @@ function setupScrollspy() {
         }
     }
 
-    const windowScrollHandler = debounced(scrollHandler);
-    window.addEventListener("scroll", windowScrollHandler, { passive: true });
+    const windowScrollHandler = debounced(scrollHandler, signal);
+    window.addEventListener("scroll", windowScrollHandler, { passive: true, signal });
     
     // Resizing may cause the offset values to change: recompute them.
     function resizeHandler() {
@@ -143,22 +140,16 @@ function setupScrollspy() {
         scrollHandler();
     }
 
-    const windowResizeHandler = debounced(resizeHandler);
-    window.addEventListener("resize", windowResizeHandler);
+    const windowResizeHandler = debounced(resizeHandler, signal);
+    window.addEventListener("resize", windowResizeHandler, { signal });
 
     const articleContent = document.querySelector(".article-content");
     const contentResizeObserver = articleContent && typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(debounced(resizeHandler))
+        ? new ResizeObserver(windowResizeHandler)
         : undefined;
     contentResizeObserver?.observe(articleContent);
 
-    cleanupScrollspy = () => {
-        window.removeEventListener("scroll", windowScrollHandler);
-        window.removeEventListener("resize", windowResizeHandler);
-        scrollableNavigation.removeEventListener("mouseenter", mouseenterHandler);
-        scrollableNavigation.removeEventListener("mouseleave", mouseleaveHandler);
-        contentResizeObserver?.disconnect();
-    };
+    signal.addEventListener('abort', () => contentResizeObserver?.disconnect(), { once: true });
 
     scrollHandler();
 }

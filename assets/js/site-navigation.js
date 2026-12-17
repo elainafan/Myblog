@@ -6,6 +6,8 @@
     ].join(",");
 
     function switchPage(oldMain, newMain, options) {
+        // Only tear down the active page once a replacement is ready.
+        window.Stack?.destroy?.();
         const next = newMain.ownerDocument;
         document.title = options.title = next.title;
         document.body.className = next.body.className;
@@ -147,7 +149,7 @@
 
     if (window.Pjax?.isSupported?.()) {
         const pjax = window.pjax = new Pjax({
-            elements: "a[href], form[action]:not([data-result-title])",
+            elements: 'a[href]:not([target="_blank"]):not([download]), form[action]:not([data-result-title])',
             selectors: [".main-container"],
             switches: { ".main-container": switchPage },
             cacheBust: false
@@ -189,7 +191,7 @@
             }
             renderedUrl = documentUrl(url);
             updatePage();
-            window.Stack?.init();
+            window.Stack?.init(scrollPos || undefined);
         });
     }
     updatePage();

@@ -96,3 +96,30 @@
         outline-offset: -2px;
     }
 }
+
+.template-search .search-result {
+    // Keep the footer below the initial viewport while results are loading.
+    min-height: calc(100vh - var(--main-top-padding) - var(--section-separation) - 80px);
+
+    &--title {
+        min-height: 1.4em;
+    }
+
+    &--more:not([hidden]) {
+        display: block;
+        margin: 20px auto 0;
+        padding: 10px 18px;
+        border: 1px solid var(--card-separator-color);
+        border-radius: 10px;
+        background: var(--card-background);
+        color: var(--card-text-color-main);
+        font: inherit;
+        font-size: 1.4rem;
+        cursor: pointer;
+
+        &:hover, &:focus-visible {
+            color: var(--accent-color);
+            box-shadow: var(--shadow-l2);
+        }
+    }
+}
