@@ -1,0 +1,48 @@
+name: Check blog articles
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "layouts/**"
+      - "assets/js/site-navigation.js"
+      - "hugo.yaml"
+      - "themes/**"
+      - "tests/check_math.cjs"
+      - ".github/workflows/check-blog.yml"
+  pull_request:
+    paths:
+      - "content/**"
+      - "layouts/**"
+      - "assets/js/site-navigation.js"
+      - "hugo.yaml"
+      - "themes/**"
+      - "tests/check_math.cjs"
+      - ".github/workflows/check-blog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.131.0"
+          extended: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the published pages
+        run: hugo --minify --destination "$RUNNER_TEMP/site"
+      - name: Check rendered formulas
+        run: |
+          npm install --prefix "$RUNNER_TEMP/math" --no-save --ignore-scripts --no-audit --no-fund katex@0.16.9 linkedom@0.18.12
+          NODE_PATH="$RUNNER_TEMP/math/node_modules" node tests/check_math.cjs "$RUNNER_TEMP/site"
