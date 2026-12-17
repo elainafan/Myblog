@@ -8,6 +8,11 @@ on:
     paths:
       - "data/friends.yaml"
       - "scripts/fetch_friend_feeds.py"
+      - ".github/workflows/update-friends.yml"
+
+concurrency:
+  group: friend-circle-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -20,10 +25,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Fetch feeds
-        run: python scripts/fetch_friend_feeds.py
-      - name: Commit generated data
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "chore: update friend circle data"
-          file_pattern: data/friend_posts.json
+      - name: Refresh and publish changed feeds
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin "$GITHUB_REF"
+            git switch --detach FETCH_HEAD
+            base=$(git rev-parse HEAD)
+            python scripts/fetch_friend_feeds.py
+            git add -- data/friend_posts.json
+            if git diff --cached --quiet; then
+              echo "No friend circle changes to publish."
+              exit 0
+            fi
+            git commit -m "chore: update friend circle data"
+            if git push origin "HEAD:$GITHUB_REF"; then
+              exit 0
+            fi
+            # Rebuild from the new branch tip instead of publishing an outdated snapshot.
+            latest=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+            if [[ "$base" == "$latest" ]]; then
+              exit 1
+            fi
+            echo "Branch advanced during refresh (attempt $attempt)."
+          done
+          exit 1
