@@ -65,3 +65,7 @@
 
     <p class="friend-circle-inline__empty is-hidden" data-fc-empty>没有匹配的文章。</p>
 </section>
+
+{{ with resources.Get "ts/friend-circle.ts" | js.Build (dict "minify" hugo.IsProduction) }}
+<script>{{ .Content | safeJS }}</script>
+{{ end }}

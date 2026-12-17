@@ -13,7 +13,6 @@ import { setupScrollspy } from 'ts/scrollspy';
 import { setupArticle } from 'ts/article';
 import { setupPhotoGallery } from 'ts/photo-gallery';
 import { setupBangumiCollection } from 'ts/bangumi';
-import { setupFriendCircle } from 'ts/friend-circle';
 import { searchInit } from 'ts/search';
 
 let colorScheme: StackColorScheme;
@@ -39,7 +38,6 @@ function init(scrollPosition?: [number, number]) {
     if (toggle) colorScheme.bindClick(toggle);
 
     searchInit(signal, scrollPosition);
-    setupFriendCircle();
     setupBangumiCollection(signal);
     setupArticle(signal);
 

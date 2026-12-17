@@ -1,6 +1,7 @@
-export function setupFriendCircle() {
-    const root = document.querySelector('[data-friend-circle]');
-    if (!root) return;
+function setupFriendCircle() {
+    const root = document.querySelector<HTMLElement>('[data-friend-circle]');
+    if (!root || root.dataset.fcReady) return;
+    root.dataset.fcReady = 'true';
     const search = root.querySelector<HTMLInputElement>('[data-fc-search]')!;
     const friend = root.querySelector<HTMLSelectElement>('[data-fc-friend]')!;
     const list = root.querySelector<HTMLElement>('[data-fc-list]');
@@ -51,3 +52,6 @@ export function setupFriendCircle() {
     }
     apply();
 }
+
+// This script travels with the page fragment, including in tabs opened before a deploy.
+setupFriendCircle();
