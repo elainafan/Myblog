@@ -86,6 +86,8 @@
         let pendingSeek = savedIndex >= 0 ? clampNumber(savedState.currentTime, 0, Number.MAX_SAFE_INTEGER) : 0;
         let lastEntryMusicKey = null;
         let progressFrame = 0;
+        let scrubPointer = null;
+        let scrubTime = null;
         let isMinimized = savedState.minimized === true;
         let isExpanded = !isMinimized && savedState.expanded === true;
         let playbackMode = PLAYBACK_MODES.includes(savedState.mode) ? savedState.mode : "list";
@@ -226,6 +228,7 @@
 
         function updateProgress() {
             progressFrame = 0;
+            if (scrubPointer !== null) return;
             const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
             const ratio = duration > 0 ? clampNumber(audio.currentTime / duration, 0, 1) : 0;
             const progressValue = Math.round(ratio * 1000);
@@ -339,6 +342,7 @@
             const song = playlist[normalizedIndex];
             if (!song) return;
 
+            cancelScrub();
             currentIndex = normalizedIndex;
             pendingSeek = clampNumber(options && options.seek, 0, Number.MAX_SAFE_INTEGER);
             audio.src = song.url;
@@ -450,12 +454,39 @@
         audio.addEventListener("ended", nextTrack);
         audio.addEventListener("volumechange", saveState);
 
+        function cancelScrub() {
+            if (scrubPointer === null) return;
+            scrubPointer = null;
+            scrubTime = null;
+            // A focused range consumes PageUp/PageDown while the reader scrolls.
+            // Only release pointer focus; keyboard users can still tab into the slider.
+            progress.blur();
+        }
+
+        progress.addEventListener("pointerdown", event => {
+            if (event.isPrimary && event.button === 0) scrubPointer = event.pointerId;
+        });
         progress.addEventListener("input", () => {
             if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
             const ratio = clampNumber(Number(progress.value) / 1000, 0, 1);
+            if (scrubPointer !== null) {
+                scrubTime = audio.duration * ratio;
+                progress.style.setProperty("--music-progress", `${ratio * 100}%`);
+                return;
+            }
             audio.currentTime = audio.duration * ratio;
             updateProgress();
         });
+        function finishScrub(event) {
+            if (event.pointerId !== scrubPointer) return;
+            const target = scrubTime;
+            cancelScrub();
+            if (event.type === "pointerup" && target !== null) audio.currentTime = target;
+            updateProgress();
+        }
+        window.addEventListener("pointerup", finishScrub, true);
+        window.addEventListener("pointercancel", finishScrub, true);
+        window.addEventListener("blur", cancelScrub);
 
         controls.addEventListener("click", event => {
             const button = event.target.closest("button[data-action]");
