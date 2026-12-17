@@ -130,6 +130,16 @@
     "sourceUrl": "https://www.bilibili.com/video/BV1sSsEeUEPo"
   },
   {
+    "name": "奇迹闪耀",
+    "artist": "Aqours",
+    "url": "/music/bilibili/BV1Ks41157p7/music.m4a",
+    "cover": "/music/bilibili/BV1Ks41157p7/cover.jpg",
+    "source": "bilibili",
+    "bvid": "BV1Ks41157p7",
+    "page": 1,
+    "sourceUrl": "https://www.bilibili.com/video/BV1Ks41157p7"
+  },
+  {
     "name": "Sparkling Daydream",
     "artist": "ZAQ",
     "url": "/music/bilibili/BV17h411S7R5/music.m4a",
@@ -248,6 +258,16 @@
     "bvid": "BV1Q2421M7pf",
     "page": 2,
     "sourceUrl": "https://www.bilibili.com/video/BV1Q2421M7pf?p=2"
+  },
+  {
+    "name": "Kiss(and)Love",
+    "artist": "高山春香、园田优",
+    "url": "/music/bilibili/BV1Ms411Z7Vx/p02/music.m4a",
+    "cover": "/music/bilibili/BV1Ms411Z7Vx/p02/cover.jpg",
+    "source": "bilibili",
+    "bvid": "BV1Ms411Z7Vx",
+    "page": 2,
+    "sourceUrl": "https://www.bilibili.com/video/BV1Ms411Z7Vx?p=2"
   },
   {
     "name": "SAVE THE WORLD",

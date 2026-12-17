@@ -50,6 +50,7 @@ BILIBILI_PAGE_SELECTION = {
     # videos, but only P1 is the actual track needed by the playlist.
     "BV1MW4y1S7nL": {1},
     "BV13a411H7mU": {1},
+    "BV1Ms411Z7Vx": {2},  # 桜Trick ED: Kiss(and)Love
     # K-ON!: eligible tracks; explicit exclusions below take precedence.
     # The intentionally broken-vocal P21 version is never selected.
     "BV1chikYJEMZ": {1, 2, 3, 4, 12, 19, 20},
