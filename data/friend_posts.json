@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T10:33:28.790549+00:00",
+  "generated_at": "2026-12-31T19:12:17.921605+00:00",
   "settings": {
     "max_posts": 240,
     "max_posts_per_friend": 24,
@@ -176,7 +176,7 @@
       "timeout": null,
       "retries": null,
       "status": "ok",
-      "post_count": 9
+      "post_count": 6
     },
     {
       "name": "Sam's blog",
@@ -293,7 +293,7 @@
       "timeout": null,
       "retries": null,
       "status": "ok",
-      "post_count": 15
+      "post_count": 16
     },
     {
       "name": "亭外日录",
@@ -311,6 +311,17 @@
   ],
   "warnings": [],
   "posts": [
+    {
+      "friend": "MODUSENSUS",
+      "site": "https://modusensus.space/",
+      "feed": "https://modusensus.space/rss.xml",
+      "avatar": "https://modusensus.github.io/images/profile-avatar.jpg",
+      "title": "问题变了",
+      "url": "https://modusensus.space/blog/threshold-notes-03/",
+      "summary": "这一年，我如何从寻找答案，走到提出问题",
+      "published": "2026-12-31T00:00:00+00:00",
+      "published_text": "Thu, 31 Dec 2026 00:00:00 GMT"
+    },
     {
       "friend": "Yjy's blog",
       "site": "https://yjyxfcy.github.io/",
@@ -1220,9 +1231,9 @@
       "avatar": "https://collapse179.github.io/img/avatar.png",
       "title": "牛客多校8 J Permutation and Primes",
       "url": "https://collapse179.github.io/p/%E7%89%9B%E5%AE%A2%E5%A4%9A%E6%A0%A18-j-permutation-and-primes/",
-      "summary": "严格来说本文更新于2023/8/13，想起来这篇比较有意思就从学校OJ的博客搬过来了 Permutation and Primes 题目大意 让你构造一个长度为N的排列a，要求$a_i$+$a_{i+1}$或者|$a_i$-$a_{i+1}$|为除二以外的素数，若构造不出，则输出-1(动动脚趾头想都知道绝对构造的出来) 解法 官方正解是找规律找构造规律 奈...",
+      "summary": "提示 严格来说本文更新于2023/8/13，想起来这篇比较有意思就从学校OJ的博客搬过来了 Permutation and Primes 题目大意 让你构造一个长度为N的排列a，要求a_i+a_{i+1}或者|a_i-a_{i+1}|为除二以外的素数，若构造不出，则输出-1(动动",
       "published": "2026-04-05T00:00:00+00:00",
-      "published_text": "Sun, 05 Apr 2026 00:00:00 +0000"
+      "published_text": "Sun, 05 Apr 2026 00:00:00 GMT"
     },
     {
       "friend": "CcoMm",
@@ -1253,20 +1264,9 @@
       "avatar": "https://collapse179.github.io/img/avatar.png",
       "title": "Educational Codeforces Round 188 (Rated for Div. 2)",
       "url": "https://collapse179.github.io/p/educational-codeforces-round-188-rated-for-div.-2/",
-      "summary": "概要 赛时A-E，后续有空补充F,G A. Passing the Ball 题目大意 给个长度为n的字符串，串中每个字符要么是’L’要么是’R’ 根据给定的字符串模拟： 最开始球在第一个人手里 $s_i$是L则向左传球，是R则向右传球。 数据已经保证最左是R，最右是L，也就是不需要考虑循环位移或者说超出界限的事情 问执行n次之后有多少人拿到过球 思路 理...",
+      "summary": "概要 赛时A-E，后续有空补充F,G A. Passing the Ball 题目大意 给个长度为n的字符串，串中每个字符要么是'L'要么是'R'根据给定的字符串模拟： 最开始球在第一个人手里 s_i是L则向左传球，是R则向右传球。数据已经保证最左是R，最右是L，也就是不需要考虑",
       "published": "2026-03-17T00:00:00+00:00",
-      "published_text": "Tue, 17 Mar 2026 00:00:00 +0000"
-    },
-    {
-      "friend": "Collapse179",
-      "site": "https://collapse179.github.io/",
-      "feed": "https://collapse179.github.io/index.xml",
-      "avatar": "https://collapse179.github.io/img/avatar.png",
-      "title": "摸鱼",
-      "url": "https://collapse179.github.io/steam/",
-      "summary": "Black Swannnnnnnn Steam ID: 76561198813051984 添加好友 数据实时拉取自 Steam API Deadlock 最近两周: 19.9 小时 总计: 420.9 小时 DJMAX RESPECT V 最近两周: 8.0 小时 总计: 299.6 小时",
-      "published": "2026-03-17T00:00:00+00:00",
-      "published_text": "Tue, 17 Mar 2026 00:00:00 +0000"
+      "published_text": "Tue, 17 Mar 2026 00:00:00 GMT"
     },
     {
       "friend": "CcoMm",
@@ -1308,9 +1308,9 @@
       "avatar": "https://collapse179.github.io/img/avatar.png",
       "title": "d2mcpp测评",
       "url": "https://collapse179.github.io/p/d2mcpp%E6%B5%8B%E8%AF%84/",
-      "summary": "本文仅仅只记录完成一个教程之后的感想，并没有相关题解 教程本身比较简单，而且还可以配置AI辅助，比较闲可以试试：https://mcpp.d2learn.org/ 整体评价 起因是某天晚上睡不着觉躺在床上刷手机，然后就发现了这个项目 这个项目本意就是让你更好的通过写的方式了解现代CPP的特TIP性，而且全程几乎是自动化的，还有自己的讨论社区。 在这之前我自...",
+      "summary": "提示 本文仅仅只记录完成一个教程之后的感想，并没有相关题解 教程本身比较简单，而且还可以配置AI辅助，比较闲可以试试：https://mcpp.d2learn.org/ 整体评价 起因是某天晚上睡不着觉躺在床上刷手机，然后就发现了这个项目 这个项目本意就是让你更好的通过写的方式了",
       "published": "2026-03-07T00:00:00+00:00",
-      "published_text": "Sat, 07 Mar 2026 00:00:00 +0000"
+      "published_text": "Sat, 07 Mar 2026 00:00:00 GMT"
     },
     {
       "friend": "Lane's Blog",
@@ -1363,9 +1363,9 @@
       "avatar": "https://collapse179.github.io/img/avatar.png",
       "title": "画一些三角形(Games101作业1-2)",
       "url": "https://collapse179.github.io/p/%E7%94%BB%E4%B8%80%E4%BA%9B%E4%B8%89%E8%A7%92%E5%BD%A2games101%E4%BD%9C%E4%B8%9A1-2/",
-      "summary": "免责声明：此文章为记录自主学习图形学机制而留，并没有提交到BSS论坛，请勿直接复制粘贴，后果自负。 HomeWork1：MVP矩阵 作业的最终效果如下：就是让我们画一个三角形，作业包已经完成了大部分的内容，所以我们最后只用填入模型的变换矩阵M和投影矩阵P 什么是MVP矩阵？ 在计算机图形学中，我们用向量表示一个点，用向量表示一个虚拟世界，而最后这些模型有些...",
+      "summary": "警告 免责声明：此文章为记录自主学习图形学机制而留，并没有提交到BSS论坛，请勿直接复制粘贴，后果自负。 HomeWork1：MVP矩阵 作业的最终效果如下：就是让我们画一个三角形，作业包已经完成了大部分的内容，所以我们最后只用填入模型的变换矩阵M和投影矩阵P 什么是MVP矩阵？",
       "published": "2026-02-07T00:00:00+00:00",
-      "published_text": "Sat, 07 Feb 2026 00:00:00 +0000"
+      "published_text": "Sat, 07 Feb 2026 00:00:00 GMT"
     },
     {
       "friend": "Anfsity",
@@ -1407,9 +1407,9 @@
       "avatar": "https://collapse179.github.io/img/avatar.png",
       "title": "准备春招的人怎么做malloc lab",
       "url": "https://collapse179.github.io/p/%E5%87%86%E5%A4%87%E6%98%A5%E6%8B%9B%E7%9A%84%E4%BA%BA%E6%80%8E%E4%B9%88%E5%81%9Amalloc-lab/",
-      "summary": "免责声明：此文章为记录自主学习malloc机制而留，并没有提交到任何评测机，使用的数据是来自Arthals提供的PKU的包，尚不清楚在别的测评数据的评测情况，请勿直接复制粘贴，后果自负。 这个lab,要我们做什么？ 简单来说就是不用libc的malloc相关包函数实现一个简单的动态内存分配器,但是我们可以使用以下三个函数： void* mem_heap_l...",
+      "summary": "警告 免责声明：此文章为记录自主学习malloc机制而留，并没有提交到任何评测机，使用的数据是来自Arthals提供的PKU的包，尚不清楚在别的测评数据的评测情况，请勿直接复制粘贴，后果自负。 这个lab,要我们做什么？ 简单来说就是不用libc的malloc相关包函数实现一个简",
       "published": "2025-12-29T00:00:00+00:00",
-      "published_text": "Mon, 29 Dec 2025 00:00:00 +0000"
+      "published_text": "Mon, 29 Dec 2025 00:00:00 GMT"
     },
     {
       "friend": "CcoMm",
@@ -1451,31 +1451,9 @@
       "avatar": "https://collapse179.github.io/img/avatar.png",
       "title": "LUA的语法、机制二三事",
       "url": "https://collapse179.github.io/p/lua%E7%9A%84%E8%AF%AD%E6%B3%95%E6%9C%BA%E5%88%B6%E4%BA%8C%E4%B8%89%E4%BA%8B/",
-      "summary": "Lua 一、Lua 数据类型（共 8 种） 1. nil 表示无值或空 所有未赋值变量默认是 nil 1 2 local a print ( a == nil ) -- true 2. boolean 只有两个值： true 和 false 只有 false 和 nil 被当作 false，其他如 0 和 \"\" 都视为 true 1 if 0 then p...",
+      "summary": "Lua 一、Lua 数据类型（共 8 种） 1. nil 表示无值或空 所有未赋值变量默认是 nil 2. boolean 只有两个值：true 和 false 只有 false 和 nil 被当作 false，其他如 0 和 \"\" 都视为 true 3. number 默认使用",
       "published": "2025-12-25T00:00:00+00:00",
-      "published_text": "Thu, 25 Dec 2025 00:00:00 +0000"
-    },
-    {
-      "friend": "Collapse179",
-      "site": "https://collapse179.github.io/",
-      "feed": "https://collapse179.github.io/index.xml",
-      "avatar": "https://collapse179.github.io/img/avatar.png",
-      "title": "关于我",
-      "url": "https://collapse179.github.io/about/",
-      "summary": "关于我 你好！我是 Collapse179。有些人会叫我Collapse，也有些人会叫我吸圈棍棍，还有一部分人会叫我179, ANYWAY：你觉得怎么顺口就可以怎么叫我 现就读于ZJNU，但马上就要毕业了，是个在准备春招的菜鸡，准备主攻游戏客户端 搭建这个博客主要有三个目的： 想认识一些新朋友交流 这个网站就像一盘饺子，而我正在准备与之搭配的上等醋。届时会...",
-      "published": "2025-12-25T00:00:00+00:00",
-      "published_text": "Thu, 25 Dec 2025 00:00:00 +0000"
-    },
-    {
-      "friend": "Collapse179",
-      "site": "https://collapse179.github.io/",
-      "feed": "https://collapse179.github.io/index.xml",
-      "avatar": "https://collapse179.github.io/img/avatar.png",
-      "title": "我参与的项目",
-      "url": "https://collapse179.github.io/projects/",
-      "summary": "以下是我的参与的项目的链接。",
-      "published": "2025-12-24T00:00:00+00:00",
-      "published_text": "Wed, 24 Dec 2025 00:00:00 +0000"
+      "published_text": "Thu, 25 Dec 2025 00:00:00 GMT"
     },
     {
       "friend": "Hinai",
